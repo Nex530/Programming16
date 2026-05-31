@@ -1,0 +1,104 @@
+using System;
+public class Player {
+    public string name;
+    public int number;
+    public Player() {
+        
+    }
+    public Player(string inputName, int inputNumber) {
+        this.name=inputName;
+        this.number=inputNumber;
+    }
+}
+
+static class Game {
+    private static Player player1=new Player();
+    private static Player player2=new Player();
+    public static void StartGame() {
+        Console.WriteLine("Player 1, enter your info: ");
+        player1= EnterInfoForPlayer();
+        Console.WriteLine("Player 2, enter your info: ");
+        player2= EnterInfoForPlayer();
+        
+        bool player1IsWinner = false;
+        bool player2IsWinner = false;
+        
+        while (!(player1IsWinner || player2IsWinner)){
+            Console.WriteLine(player1.name + ", enter your prediction: ");
+            int prediction1 = int.Parse(Console.ReadLine());
+            Console.WriteLine(player2.name + ", enter your prediction: ");
+            int prediction2 = int.Parse(Console.ReadLine());
+            int countP1K = countCows(prediction1, player2.number);
+            int countP1B = countBulls(prediction1, player2.number);
+            int countP2K = countCows(prediction2, player1.number);
+            int countP2B = countBulls(prediction2, player1.number);
+            Console.WriteLine("Prediction 1 has " + countP1K + " cows and " + countP1B + " bulls.");
+            Console.WriteLine("Prediction 2 has " + countP2K + " cows and " + countP2B + " bulls.");
+            if (countP1B == 4) {
+                player1IsWinner = true;
+            }
+            else if (countP2B == 4) {
+                player2IsWinner = true;
+            }
+        }
+    }
+    
+    public static int countCows(int prediction, int number) {
+        string predictionText = prediction.ToString(); 
+        string numberText = number.ToString();
+        int result = 0;
+        for (int i = 0; i < predictionText.Length; i++) {
+            for (int j = 0; j < numberText.Length; j++) {
+                if (i != j && predictionText[i] == numberText[j]) {
+                    result++;
+                }
+            }
+        }
+        return result;
+    }
+    
+    public static int countBulls(int prediction, int number) {
+        
+        string predictionText = prediction.ToString(); 
+        string numberText = number.ToString();
+        int result = 0;
+        for (int i = 0; i < predictionText.Length; i++) {
+                if (predictionText[i] == numberText[i]) {
+                    result++;
+                }
+        }
+        return result;
+    }
+    
+    public static Player EnterInfoForPlayer() {
+        Console.WriteLine("Input your name: ");
+        string inputName = Console.ReadLine();
+        bool correctNum = true;
+        string inputNumber="";
+        int number=0;
+        do {
+        Console.WriteLine("Input your number: ");
+        try{
+            correctNum = true;
+            inputNumber=Console.ReadLine();
+            number = int.Parse(inputNumber);
+            if (!(999<number && number < 10000)) {
+                throw new ArgumentException("Number should be four digits and shouldn't start with zero.");
+            }
+        }
+        catch{
+        Console.WriteLine("Your " + inputNumber + " should contain only four digits. Try again.");
+            correctNum = false;
+        }
+        }while (!correctNum);
+        return new Player(inputName, number);
+    }
+}
+
+public class HelloWorld
+{
+    public static void Main(string[] args)
+    {
+        Game.StartGame();
+    }
+}
